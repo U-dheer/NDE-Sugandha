@@ -1,0 +1,347 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   NDE — Modern Dashboard Skin
+   Loaded LAST (after index.css + nde-dashboard.css).
+   Repaints the "cyber command center" admin dashboard into a clean, modern
+   SaaS look — reusing index.css design tokens. Keeps the NDE orange/amber
+   accent. Works in both light and dark via [data-theme].
+   Reversible: remove the import in main.jsx to restore the cyber theme.
+═══════════════════════════════════════════════════════════════════════ */
+
+/* ─── 1) Alias the cyber --nde-* tokens onto the modern token system ───────
+   This flips every var-driven surface / text / font in the dashboard to the
+   clean palette at once, and inherits index.css's light/dark values. */
+:root {
+  --nde-font-display: 'Inter', system-ui, -apple-system, sans-serif;
+  --nde-font-body:    'Inter', system-ui, -apple-system, sans-serif;
+
+  --nde-void:        var(--bg);
+  --nde-deep:        var(--bg);
+  --nde-card:        var(--bg-card);
+  --nde-raised:      var(--bg-elevated);
+  --nde-hover-bg:    var(--bg-hover);
+
+  --nde-cyan:        var(--accent);
+  --nde-cyan-dim:    var(--accent-dim);
+  --nde-cyan-mid:    var(--accent-glow);
+  --nde-cyan-glow:   var(--accent-glow);
+  --nde-cyan-border: var(--border);
+  --nde-amber:       var(--warning);
+  --nde-volt:        var(--success);
+  --nde-crimson:     var(--danger);
+  --nde-purple:      var(--purple);
+
+  --nde-text:        var(--text);
+  --nde-text-2:      var(--text-2);
+  --nde-text-3:      var(--text-3);
+
+  --nde-border:      var(--border);
+  --nde-border-glow: var(--border-hover);
+
+  --nde-shadow-sm:   var(--shadow-sm);
+  --nde-shadow-md:   var(--shadow-md);
+  --nde-shadow-glow: none;
+}
+
+/* Re-assert aliases in light mode so they beat the cyber light-token block
+   (equal specificity, later source order → these win). */
+[data-theme="light"] {
+  --nde-card:     var(--bg-card);
+  --nde-raised:   var(--bg-elevated);
+  --nde-hover-bg: var(--bg-hover);
+  --nde-text:     var(--text);
+  --nde-text-2:   var(--text-2);
+  --nde-text-3:   var(--text-3);
+  --nde-border:   var(--border);
+  --nde-cyan:     var(--accent);
+  --nde-amber:    var(--warning);
+  --nde-volt:     var(--success);
+  --nde-crimson:  var(--danger);
+
+  /* Make the accent readable on white in the shared shell (active nav pill). */
+  --accent-text:  #b45309;
+}
+
+/* ─── 2) Modern shell font (kill the cyber display font on the app frame) ── */
+.app-shell { font-family: var(--nde-font-body); }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   3) DASHBOARD BODY — scoped under .page-body so these override the cyber
+   rules (incl. [data-theme="light"] ones) via equal-or-higher specificity.
+   Only db2- and admin-dash- classes match, so no other page is affected.
+═══════════════════════════════════════════════════════════════════════ */
+
+/* Surfaces: clean cards, soft shadow, no scanline/glow decorations */
+.page-body .db2-kpi-card,
+.page-body .db2-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  animation: none;
+}
+.page-body .db2-panel::before { display: none; }
+.page-body .db2-kpi-top-bar,
+.page-body .db2-kpi-glow-orb { display: none; }
+
+.page-body .db2-kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-hover);
+}
+.page-body .db2-panel:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-md);
+}
+
+/* KPI typography → clean, neutral value + muted label (reference style) */
+.page-body .db2-kpi-content { padding: 18px 18px 16px; }
+.page-body .db2-kpi-label {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-2);
+  margin-bottom: 8px;
+  padding-right: 48px;
+}
+.page-body .db2-kpi-value {
+  font-family: inherit;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-shadow: none;
+  animation: none;
+  margin-bottom: 10px;
+  padding-right: 48px;
+}
+.page-body .db2-kpi-hint { font-size: 12px; color: var(--text-3); }
+.page-body .db2-kpi-delta { font-family: inherit; font-weight: 600; }
+.page-body .db2-kpi-delta-label { color: var(--text-3); font-weight: 500; }
+
+/* KPI icon badge (top-right) — reference-style tinted square */
+.page-body .db2-kpi-icon {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--kpi-icon-bg, var(--accent-dim));
+  color: var(--kpi-icon-color, var(--accent));
+  z-index: 1;
+}
+.page-body .db2-kpi-icon svg { width: 20px; height: 20px; }
+
+/* Panel headings → clean, sentence case, no cyber mono/uppercase */
+.page-body .db2-panel-title {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--text);
+}
+.page-body .db2-panel-sub {
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+
+/* Period toggle (monthly / daily) */
+.page-body .db2-kpi-period-label { font-family: inherit; letter-spacing: .04em; color: var(--text-3); }
+.page-body .db2-period-btn {
+  font-family: inherit;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-2);
+  border-radius: var(--r-md);
+}
+.page-body .db2-period-btn.active {
+  background: var(--accent-dim);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+.page-body .db2-period-btn:hover:not(.active) { color: var(--text); border-color: var(--border-hover); }
+
+/* Dashboard tabs (Overview / Settings) → clean segmented pills */
+.page-body .admin-dash-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+.page-body .admin-dash-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-2);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: background var(--dur-base), color var(--dur-base), border-color var(--dur-base);
+}
+.page-body .admin-dash-tab-btn:hover { color: var(--text); border-color: var(--border-hover); }
+.page-body .admin-dash-tab-btn--active {
+  background: var(--accent-dim);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+/* Cancellation tables → neutral, modern grid */
+.page-body .admin-cancel-table { font-family: inherit; }
+.page-body .admin-cancel-table th {
+  background: var(--bg-elevated);
+  color: var(--text-2);
+  border-color: var(--border);
+  font-family: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.page-body .admin-cancel-table td { border-color: var(--border); color: var(--text); }
+.page-body .admin-cancel-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-xs);
+}
+
+/* ─── 4) Modern greeting header (replaces the heavy cyber hero) ──────────── */
+.mdash-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.mdash-greeting {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  line-height: 1.2;
+}
+.mdash-greeting .mdash-wave { margin-left: 6px; }
+.mdash-sub {
+  font-size: 13px;
+  color: var(--text-2);
+  margin-top: 3px;
+}
+.mdash-datepill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  border-radius: var(--r-md);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-xs);
+  white-space: nowrap;
+}
+.mdash-datepill svg { width: 16px; height: 16px; color: var(--accent); }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   5) CHARTS — reference-style visuals (line + area, bars, donut, gauges).
+   Theme-adaptive chart palette (orange stays the brand lead).
+═══════════════════════════════════════════════════════════════════════ */
+:root {
+  --chart-orange: #f59e0b;
+  --chart-blue:   #3b82f6;
+  --chart-green:  #10b981;
+  --chart-amber:  #f59e0b;
+  --chart-red:    #ef4444;
+  --chart-grid:   var(--border);
+}
+[data-theme="light"] {
+  --chart-orange: #ea6a00;
+  --chart-blue:   #2563eb;
+  --chart-green:  #059669;
+  --chart-amber:  #d97706;
+  --chart-red:    #dc2626;
+}
+
+/* Header legend chip */
+.md-legend {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11.5px; font-weight: 600; color: var(--text-2);
+  border: 1px solid var(--border); background: var(--bg-elevated);
+  border-radius: var(--r-full); padding: 3px 10px;
+}
+.md-legend .md-legend-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--chart-orange); }
+
+/* Bar chart */
+.md-bars-wrap { position: relative; height: 140px; margin-top: 4px; }
+.md-chart-grid { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+.md-chart-grid span { height: 1px; background: var(--chart-grid); opacity: .6; }
+.md-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 6px; padding: 0 2px; }
+.md-bar { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.md-bar-fill {
+  width: 100%; background: var(--chart-orange); opacity: .45;
+  border-radius: 5px 5px 3px 3px;
+  transition: opacity .2s var(--ease), height .6s var(--ease);
+}
+.md-bar-fill[data-last="true"] { opacity: 1; }
+.md-bars-wrap:hover .md-bar-fill { opacity: .3; }
+.md-bars-wrap .md-bar:hover .md-bar-fill { opacity: 1; }
+
+/* Line + area chart */
+.md-line { display: block; width: 100%; height: auto; overflow: visible; }
+.md-grid-line { stroke: var(--chart-grid); stroke-width: 1; opacity: .6; }
+.md-line-path { fill: none; stroke: var(--chart-orange); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.md-line-dot { fill: var(--chart-orange); stroke: var(--bg-card); stroke-width: 2; }
+.md-chart-empty { height: 140px; display: flex; align-items: center; justify-content: center; color: var(--text-3); font-size: 12px; }
+
+/* Axis + footer stats */
+.md-axis { display: flex; justify-content: space-between; margin-top: 8px; padding: 0 2px; }
+.md-axis-tick { flex: 1; text-align: center; font-size: 11px; color: var(--text-3); }
+.md-chart-foot { display: flex; margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+.md-foot-stat { flex: 1; text-align: center; }
+.md-foot-val { font-size: 13px; font-weight: 700; color: var(--text); }
+.md-foot-label { font-size: 10px; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; margin-top: 3px; }
+
+/* Donut (Operations Health) */
+.md-donut-layout { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.md-donut-wrap { position: relative; width: 150px; height: 150px; flex-shrink: 0; }
+.md-donut { width: 150px; height: 150px; }
+.md-donut-track { fill: none; stroke: var(--border); stroke-width: 12; }
+.md-donut-seg { fill: none; stroke-width: 12; stroke-linecap: butt; transition: stroke-dasharray .6s var(--ease); }
+.md-donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.md-donut-val { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+.md-donut-sub { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+.md-legend-list { flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: 9px; list-style: none; margin: 0; padding: 0; }
+.md-legend-row { display: flex; align-items: center; gap: 9px; font-size: 12.5px; }
+.md-legend-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.md-legend-name { color: var(--text-2); flex: 1; }
+.md-legend-count { color: var(--text); font-weight: 700; }
+
+/* Radial gauges (Operations Load) */
+.md-gauges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.md-gauge { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.md-gauge-ring { width: 74px; height: 74px; }
+.md-gauge-track { fill: none; stroke: var(--border); stroke-width: 6; }
+.md-gauge-arc { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset .8s var(--ease); }
+.md-gauge-num { fill: var(--text); font-size: 14px; font-weight: 700; font-family: inherit; }
+.md-gauge-label { font-size: 12px; font-weight: 600; color: var(--text); margin-top: 8px; }
+.md-gauge-hint { font-size: 10.5px; color: var(--text-3); margin-top: 2px; line-height: 1.3; }
+@media (max-width: 560px) { .md-gauges { grid-template-columns: repeat(2, 1fr); } }
+
+/* ─── Supporting panels polish (Activity / Region / actions) ───────────── */
+.page-body .db2-activity-icon { box-shadow: none; }
+.page-body .db2-activity-title { font-family: inherit; color: var(--text); }
+.page-body .db2-activity-sub,
+.page-body .db2-activity-time { font-family: inherit; color: var(--text-3); }
+.page-body .db2-region-pin-dot { box-shadow: none; }
+.page-body .db2-region-name { color: var(--text); font-family: inherit; }
+.page-body .db2-region-meta { color: var(--text-3); }
+.page-body .db2-region-item strong { color: var(--text); }
+.page-body .db2-empty-state { color: var(--text-3); font-family: inherit; }
+.page-body .db2-action-label { font-family: inherit; color: var(--text); }
+.page-body .db2-action-desc { font-family: inherit; color: var(--text-2); }

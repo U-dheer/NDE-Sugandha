@@ -1,0 +1,4 @@
+-- Migration 051: Shop GPS location
+
+ALTER TABLE shops ADD COLUMN IF NOT EXISTS latitude  NUMERIC(10, 7);
+ALTER TABLE shops ADD COLUMN IF NOT EXISTS longitude NUMERIC(10, 7);

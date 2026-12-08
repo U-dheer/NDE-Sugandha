@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Invoice {{invoiceNumber}}</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @media print {
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 12px;
+      color: #000;
+      background: #fff;
+    }
+
+    /* ── Header ── */
+    .inv-header {
+      padding: 24px 36px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 3px solid #000;
+    }
+    .inv-brand { color: #fff; }
+    .inv-brand-logo {
+      height: 48px;
+      width: auto;
+      object-fit: contain;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .inv-brand-name {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #000;
+      line-height: 1.1;
+    }
+    .inv-brand-sub {
+      font-size: 10px;
+      color: #555;
+      margin-top: 3px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .inv-brand-contact {
+      margin-top: 8px;
+      font-size: 10.5px;
+      color: #444;
+      line-height: 1.7;
+    }
+
+    .inv-title-block { text-align: right; }
+    .inv-title-label {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: #000;
+      text-transform: uppercase;
+    }
+    .inv-number {
+      font-size: 13px;
+      font-weight: 700;
+      color: #333;
+      margin-top: 4px;
+      font-family: 'Courier New', monospace;
+    }
+    .inv-status-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 12px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border: 1.5px solid #000;
+    }
+    .status-paid      { background: #fff; color: #000; border-style: solid; }
+    .status-partial   { background: #eee; color: #000; border-style: dashed; }
+    .status-open      { background: #fff; color: #000; border-style: dashed; }
+    .status-cancelled { background: #eee; color: #666; border-style: dashed; }
+
+    .inv-reprint-badge {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 3px 14px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      border-radius: 4px;
+    }
+
+    /* ── Thin rule ── */
+    .inv-rule {
+      height: 1px;
+      background: #bbb;
+    }
+
+    /* ── Meta section ── */
+    .inv-meta {
+      display: flex;
+      justify-content: space-between;
+      padding: 18px 36px 16px;
+      gap: 24px;
+      background: #f5f5f5;
+      border-bottom: 1px solid #ccc;
+    }
+    .inv-meta-block { flex: 1; }
+    .inv-meta-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #666;
+      margin-bottom: 5px;
+    }
+    .inv-meta-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: #000;
+    }
+    .inv-meta-sub {
+      font-size: 11px;
+      color: #444;
+      margin-top: 2px;
+    }
+    .inv-dates-row {
+      display: flex;
+      gap: 28px;
+    }
+    .inv-date-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #666;
+      margin-bottom: 4px;
+    }
+    .inv-date-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: #000;
+    }
+    .inv-date-due { color: #000; text-decoration: underline; }
+
+    /* ── Body ── */
+    .inv-body { padding: 0 36px 28px; }
+
+    /* ── Line items table ── */
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      border: 1.5px solid #000;
+    }
+    .inv-table thead {
+      display: table-row-group; /* prevent thead repeating on page break */
+    }
+    .inv-table thead tr {
+      background: #000;
+      color: #fff;
+    }
+    .inv-table thead th {
+      padding: 9px 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      text-align: left;
+      color: #fff;
+      border: none;
+    }
+    .inv-table thead th.r { text-align: right; }
+    .inv-table thead th.c { text-align: center; }
+    .inv-table tbody tr { border-bottom: 1px solid #ddd; }
+    .inv-table tbody tr:nth-child(even) { background: #f7f7f7; }
+    .inv-table tbody tr:last-child { border-bottom: none; }
+    .inv-table tbody td {
+      padding: 9px 12px;
+      font-size: 12px;
+      color: #222;
+      border: none;
+      border-right: 1px solid #e5e5e5;
+    }
+    .inv-table tbody td:last-child { border-right: none; }
+    .inv-table tbody td.r { text-align: right; }
+    .inv-table tbody td.c { text-align: center; }
+    .inv-table tbody td.product-name { font-weight: 600; color: #000; }
+    .inv-table tbody td.line-total { font-weight: 700; color: #000; }
+
+    /* ── Totals ── */
+    .inv-totals-wrap {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+    .inv-totals {
+      width: 300px;
+      border: 1.5px solid #000;
+    }
+    .inv-totals-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 14px;
+      font-size: 12px;
+      border-bottom: 1px solid #ddd;
+      color: #333;
+    }
+    .inv-totals-row:last-child { border-bottom: none; }
+    .inv-totals-row.total-row {
+      background: #eee;
+      font-weight: 700;
+      color: #000;
+      font-size: 13px;
+      border-bottom: 1.5px solid #000;
+    }
+    .inv-totals-row.balance-row {
+      background: #000;
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .inv-totals-row.paid-row {
+      color: #000;
+      font-weight: 600;
+    }
+
+    /* ── Payment info ── */
+    .inv-payment-bar {
+      margin-top: 16px;
+      padding: 10px 14px;
+      background: #f5f5f5;
+      border: 1px solid #ccc;
+      border-left: 3px solid #000;
+      font-size: 11px;
+      color: #333;
+    }
+    .inv-payment-bar strong { color: #000; }
+
+    /* ── Custom message ── */
+    .inv-custom-msg {
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: #f9f9f9;
+      border: 1px dashed #999;
+      font-size: 12px;
+      color: #333;
+      line-height: 1.6;
+    }
+    .inv-custom-msg-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #666;
+      margin-bottom: 5px;
+    }
+
+    /* ── Credit Statement ── */
+    .inv-credit-section {
+      margin: 20px 36px 0;
+      border-top: 2px solid #000;
+      padding-top: 14px;
+    }
+    .inv-credit-title {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #000;
+      margin-bottom: 10px;
+    }
+    .inv-credit-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1.5px solid #000;
+      font-size: 11px;
+    }
+    .inv-credit-table thead tr { background: #333; color: #fff; }
+    .inv-credit-table thead th {
+      padding: 7px 10px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      text-align: left;
+      border: none;
+    }
+    .inv-credit-table thead th.r { text-align: right; }
+    .inv-credit-table thead th.c { text-align: center; }
+    .inv-credit-table tbody tr { border-bottom: 1px solid #ddd; }
+    .inv-credit-table tbody tr:nth-child(even) { background: #f7f7f7; }
+    .inv-credit-table tbody tr.credit-overdue { background: #eee; }
+    .inv-credit-table tbody td { padding: 7px 10px; color: #222; border: none; }
+    .inv-credit-table tbody td.r { text-align: right; }
+    .inv-credit-table tbody td.c { text-align: center; }
+    .inv-credit-table tbody td.mono { font-family: 'Courier New', monospace; font-size: 10px; font-weight: 700; color: #000; }
+    .inv-credit-table tbody td.overdue-date { font-weight: 700; text-decoration: underline; }
+    .inv-credit-table tbody td.credit-bal { font-weight: 700; color: #000; }
+    .inv-credit-total {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+    .inv-credit-total-box {
+      background: #000;
+      color: #fff;
+      padding: 7px 16px;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── Signature area ── */
+    .inv-signature-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 28px 36px 0;
+      gap: 24px;
+    }
+    .inv-sig-block {
+      flex: 1;
+      text-align: center;
+    }
+    .inv-sig-line {
+      border-top: 1px solid #000;
+      margin-bottom: 6px;
+    }
+    .inv-sig-label {
+      font-size: 10px;
+      color: #555;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Footer ── */
+    .inv-footer {
+      margin-top: 24px;
+      padding: 12px 36px;
+      border-top: 2px solid #000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .inv-footer-note { font-size: 10px; color: #666; }
+    .inv-footer-brand { font-size: 11px; font-weight: 700; color: #000; }
+    .inv-thank {
+      font-size: 14px;
+      font-weight: 800;
+      color: #000;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── HEADER ── -->
+  <div class="inv-header">
+    <div class="inv-brand">
+      <img src="{{logoSrc}}" alt="{{displayName}}" class="inv-brand-logo" />
+      <div class="inv-brand-name">{{companyName}}</div>
+      <div class="inv-brand-sub">{{tagline}}</div>
+      <div class="inv-brand-contact">
+        {{addressBlock}}
+        {{contactBlock}}
+      </div>
+    </div>
+    <div class="inv-title-block">
+      {{#isReprint}}<div class="inv-reprint-badge">⟳ REPRINT</div>{{/isReprint}}
+      <div class="inv-title-label">Invoice</div>
+      <div class="inv-number">{{invoiceNumber}}</div>
+      <div><span class="inv-status-badge {{statusClass}}">{{statusLabel}}</span></div>
+    </div>
+  </div>
+
+  <!-- ── META ── -->
+  <div class="inv-meta">
+    <div class="inv-meta-block">
+      <div class="inv-meta-label">Bill To</div>
+      <div class="inv-meta-value">{{customerName}}</div>
+      {{#shopName}}<div class="inv-meta-sub">{{shopName}}</div>{{/shopName}}
+    </div>
+    <div class="inv-meta-block">
+      <div class="inv-meta-label">Sales Rep</div>
+      <div class="inv-meta-value" style="font-size:13px;">{{repName}}</div>
+      <div class="inv-meta-sub">{{repCode}}</div>
+    </div>
+    <div class="inv-meta-block" style="text-align:right;">
+      <div class="inv-dates-row" style="justify-content:flex-end;">
+        <div class="inv-date-item">
+          <div class="inv-date-label">Invoice Date</div>
+          <div class="inv-date-value">{{invoiceDate}}</div>
+        </div>
+        <div class="inv-date-item">
+          <div class="inv-date-label">Due Date</div>
+          <div class="inv-date-value inv-date-due">{{dueDate}}</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="inv-date-label">Payment Method</div>
+        <div class="inv-date-value" style="text-transform:capitalize;">{{paymentType}}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BODY ── -->
+  <div class="inv-body">
+
+    <!-- Line items -->
+    <table class="inv-table">
+      <thead>
+        <tr>
+          <th style="width:28px;">#</th>
+          <th>Product</th>
+          <th class="r">Qty</th>
+          <th class="r">Unit Price (Rs)</th>
+          <th class="r">Disc %</th>
+          <th class="r">Line Total (Rs)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{lineRows}}
+      </tbody>
+    </table>
+
+    <!-- Totals -->
+    <div class="inv-totals-wrap">
+      <div class="inv-totals">
+        <div class="inv-totals-row">
+          <span>Subtotal</span>
+          <span>Rs. {{subtotal}}</span>
+        </div>
+        <div class="inv-totals-row">
+          <span>VAT ({{vatRate}}%)</span>
+          <span>Rs. {{vatAmount}}</span>
+        </div>
+        <div class="inv-totals-row total-row">
+          <span>Total</span>
+          <span>Rs. {{totalAmount}}</span>
+        </div>
+        <div class="inv-totals-row paid-row">
+          <span>Amount Paid</span>
+          <span>Rs. {{amountPaid}}</span>
+        </div>
+        <div class="inv-totals-row balance-row">
+          <span>Balance Due</span>
+          <span>Rs. {{balanceDue}}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment note -->
+    {{#paymentNote}}
+    <div class="inv-payment-bar">
+      <strong>Payment:</strong>&nbsp;{{paymentNote}}
+    </div>
+    {{/paymentNote}}
+
+    <!-- Custom message -->
+    {{#customMessage}}
+    <div class="inv-custom-msg">
+      <div class="inv-custom-msg-label">Note</div>
+      {{customMessage}}
+    </div>
+    {{/customMessage}}
+
+  </div>
+
+  <!-- ── CREDIT STATEMENT ── -->
+  {{#creditBills}}
+  <div class="inv-credit-section">
+    <div class="inv-credit-title">Credit Statement — Outstanding Bills</div>
+    <table class="inv-credit-table">
+      <thead>
+        <tr>
+          <th>Invoice No.</th>
+          <th class="c">Invoice Date</th>
+          <th class="c">Due Date</th>
+          <th class="r">Invoice Total (Rs)</th>
+          <th class="r">Paid (Rs)</th>
+          <th class="r">Balance Due (Rs)</th>
+        </tr>
+      </thead>
+      <tbody>{{creditBillRows}}</tbody>
+    </table>
+    <div class="inv-credit-total">
+      <div class="inv-credit-total-box">Total Outstanding: Rs. {{creditBillsTotal}}</div>
+    </div>
+  </div>
+  {{/creditBills}}
+
+  <!-- ── SIGNATURE AREA ── -->
+  <div class="inv-signature-row">
+    <div class="inv-sig-block">
+      <div class="inv-sig-line"></div>
+      <div class="inv-sig-label">Customer Signature</div>
+    </div>
+    <div class="inv-sig-block">
+      <div class="inv-sig-line"></div>
+      <div class="inv-sig-label">Authorized Signature</div>
+    </div>
+    <div class="inv-sig-block">
+      <div class="inv-sig-line"></div>
+      <div class="inv-sig-label">Received By</div>
+    </div>
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <div class="inv-footer">
+    <div>
+      <div class="inv-footer-brand">{{companyName}}</div>
+      <div class="inv-footer-note">{{footerText}} Printed: {{printedAt}} | This is a computer-generated invoice</div>
+    </div>
+    <div class="inv-thank">Thank You!</div>
+  </div>
+
+</body>
+</html>

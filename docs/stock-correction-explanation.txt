@@ -1,0 +1,182 @@
+================================================================
+SIYAL FOODS ERP — STOCK STORE CORRECTION
+ස්ටොක් ගබඩාව නිවැරදි කිරීම පිළිබඳ පැහැදිලි කිරීම
+Prepared by: NIOLLA Technology Solutions
+Date: 2026-04-29
+================================================================
+
+
+================================================================
+SINHALA — සිංහල පැහැදිලි කිරීම
+================================================================
+
+ඔබ ඉල්ලා සිටි දේ:
+--------------------
+1. ස්ටොක් batch එකක් වැරදි store එකට enter කළාම, ඒ batch එකේ store type එක
+   edit කරන්න පහසුකමක් හදන්න.
+
+2. Admin කෙනෙකුට batch delete කරන්න option එකක් දෙන්න.
+
+
+ගැටළුව — Direct Edit/Delete කිරීම ඇයි භයානකද?
+--------------------------------------------------
+
+1. FIFO ගිණුම් ගැටළුව (Edit Store Type):
+
+   මෙම system එකේ stock FIFO order එකට (First In, First Out) deduct වෙනවා.
+   Batch එකක් marketing store එකෙන් invoice වලට, loading sheets වලට
+   දැනටමත් use කරලා ඇත්නම් — ඒ batch එකේ store type එක edit කළාම
+   system එකට "marketing store එකෙන් use කළ stock, ඇත්තෙන්ම raw material
+   store එකෙන් use කළා" කියලා ලේඛනගත කරනවා. ඒ ව්‍යාජ ගිණුම් සටහනක්.
+
+   GRN (Goods Received Note) එකකින් create වූ batch එකක් නම්, ඒ batch
+   store type එකට GRN record එකත් link වෙලා ඉන්නවා. Edit කළාම GRN
+   record එකයි, batch record එකයි, දෙකෙහි store type දෙකක් දාගෙන
+   system data ගැලීයාවි.
+
+2. Delete කිරීමේ ගැටළුව:
+
+   Batch එකක් Stock Transfer, Stock Adjustment ආදී transactions වලට
+   දැනටමත් link වෙලා ඇත්නම්, database level එකේදීම error දෙනවා —
+   delete කෙරෙන්නේ නෑ.
+
+   Stock දෙකෙන් කොටසක් use කරලා ඉතිරිය delete කළාම, use කළ
+   කොටස "ලේඛන ගත නොකළ" stock ලෙස system එකේ ඉතිරි වෙනවා.
+   ගිණුම් නිශ්චිත නෙමෙයි.
+
+
+නිවැරදි විසඳුම — දැනටමත් System එකේ ඇති Feature එකක්:
+---------------------------------------------------------
+
+"Stock Transfers (STN)" feature එක මෙම ගැටළුවට හරියටම හදලා
+ඇති feature එකයි.
+
+   * Stock batch එකක් Store A → Store B ට move කරන්න පුළුවන්
+   * Draft → Approved flow එකක් ඇති (Admin approve කරනවා)
+   * Transaction audit log එකක් ස්වයංක්‍රීයව ගැනෙනවා
+   * FIFO record ආරක්ෂා වෙනවා
+
+   උදාහරණය: "Curry Powder 72 pcs" raw_material store වලට වැරදිලා
+   enter කළා. Admin කෙනෙකු Stock Transfer (STN) හරහා ඒ batch එකේ
+   qty, marketing store වලට transfer කරයි. Audit trail නිවැරදිව
+   ලේඛනගත වෙනවා.
+
+NIOLLA විසින් කරන්නට යෝජිත වෙනස්කම් (Safe):
+---------------------------------------------
+
+1. Stock Transfers (STN) UI update:
+   දැනට FG → Marketing පමණයි. ඕනෑම store type දෙකක් (raw_material,
+   finished_goods, marketing) අතර transfer කිරීමට permission දෙනවා.
+   Admin only.
+
+2. Safe Batch Delete:
+   Batch එකක් delete කිරීමට පහත conditions සම්පූර්ණ විය යුතුයි:
+   - Batch එකෙන් කිසිදු stock use/deduct නොකළ (qty_available = original)
+   - Stock Transfer හෝ Stock Adjustment record වලින් reference නොකළ
+   - Delete කිරීමේ හේතුව (reason) admin විසින් ලිවිය යුතුයි
+   - Delete log, audit record ලෙස system එකේ ගැනෙනවා
+   - Admin role පමණයි
+
+මෙම approach එකෙන් ඔබ ඉල්ලූ සියල්ල ලැබෙනවා, FIFO data
+integrity ආරක්ෂා වෙනවා.
+
+
+================================================================
+ENGLISH — English Explanation
+================================================================
+
+What you requested:
+-------------------
+1. When stock is entered into the wrong store type, allow editing
+   the store type on that batch.
+
+2. Give admin users the ability to delete a stock batch.
+
+
+The Problem — Why Direct Edit/Delete Is Risky:
+----------------------------------------------
+
+1. FIFO Accounting Issue (Edit Store Type):
+
+   This system deducts stock using FIFO order (First In, First Out).
+   If a batch has already been partially used — consumed by invoices
+   or loading sheets — changing its store_type retroactively tells
+   the system that stock issued from "marketing" was actually issued
+   from "raw_material." That is a false accounting record.
+
+   Additionally, if the batch was created from a GRN (Goods Received
+   Note), the GRN record is linked to the batch's store type. Editing
+   it causes a mismatch between the GRN record and the batch record —
+   two different store types for the same transaction.
+
+2. Delete Issue:
+
+   If a batch is already referenced by Stock Transfers or Stock
+   Adjustments, the database will throw a foreign key error — the
+   delete will simply fail.
+
+   If a batch was partially consumed and the remainder is deleted,
+   the consumed portion becomes "unaccounted stock" in the system.
+   Financial accuracy is broken.
+
+
+The Correct Solution — A Feature Already in the System:
+-------------------------------------------------------
+
+The "Stock Transfers (STN)" feature was built exactly for this
+purpose — moving stock between stores safely.
+
+   * Moves a stock batch from Store A → Store B
+   * Has a Draft → Approved workflow (admin approves)
+   * Automatically creates an audit log entry
+   * FIFO records remain accurate and intact
+
+   Example: "Curry Powder 72 pcs" was accidentally entered into
+   raw_material store. Admin creates a Stock Transfer (STN) to move
+   that quantity into marketing store. Audit trail is correctly
+   recorded. No data corruption.
+
+What NIOLLA Will Change (Safe Approach):
+----------------------------------------
+
+1. Expand Stock Transfers (STN) UI:
+   Currently limited to FG → Marketing only. We will allow transfers
+   between any store type combination (raw_material, finished_goods,
+   marketing) for store correction purposes. Admin only.
+
+2. Safe Batch Delete:
+   A batch can only be deleted when ALL of the following are true:
+   - No stock from this batch has been consumed (qty_available =
+     original quantity entered)
+   - No Stock Transfer or Stock Adjustment record references it
+   - Admin must provide a written reason before deleting
+   - The deletion is logged as an audit record in the system
+   - Restricted to admin role only
+
+This approach delivers everything you asked for while keeping
+FIFO data integrity fully intact.
+
+
+================================================================
+SUMMARY / සාරාංශය
+================================================================
+
+   Request / ඉල්ලීම          Safe? / ආරක්ෂිතද?   Solution / විසඳුම
+   ─────────────────────────────────────────────────────────────────
+   Edit store type directly   No / නෑ             Use STN Transfer
+   (store type කෙලින්ම edit)                      (STN Transfer use කරන්න)
+
+   Delete any batch           No / නෑ             Only if untouched
+   (ඕනෑම batch delete)                            (Use නොකළ batch පමණයි)
+
+   Move stock to right store  Yes / ඔව්           Expand STN UI
+   (නිවැරදි store ට move)                         (STN UI update)
+
+   Admin-only delete for      Yes / ඔව්           Safe delete with
+   clean batches                                   audit log
+   (Use නොකළ batch delete)                        (Audit log සමග)
+
+================================================================
+NIOLLA Technology Solutions
+Contact: niollapvtltd@hotmail.com
+================================================================

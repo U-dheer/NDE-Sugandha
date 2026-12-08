@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Exchange Note {{documentNumber}}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; font-size: 12px; color: #222; margin: 24px; }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    .meta { margin-bottom: 16px; color: #444; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+    th { background: #f5f5f5; }
+    .right { text-align: right; }
+  </style>
+</head>
+<body>
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;border-bottom:1px solid #ddd;padding-bottom:12px;">
+    <img src="{{logoSrc}}" alt="{{displayName}}" style="height:48px;object-fit:contain" />
+    <div>
+      <div style="font-size:16px;font-weight:700;">{{companyName}}</div>
+      <div style="font-size:11px;color:#666;">{{addressBlock}}</div>
+    </div>
+  </div>
+  <h1>Exchange Note</h1>
+  <div class="meta">
+    <div><strong>Document:</strong> {{documentNumber}}</div>
+    <div><strong>Date:</strong> {{documentDate}}</div>
+    <div><strong>Customer:</strong> {{customerName}}</div>
+    <div><strong>Original invoice:</strong> {{originalInvoiceNumber}}</div>
+    <div><strong>Replacement product:</strong> {{replacementProductName}}</div>
+    <div><strong>Replacement qty (from marketing stock):</strong> {{replacementQty}}</div>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th>Returned product</th>
+        <th>Batch</th>
+        <th class="right">Qty</th>
+        <th class="right">Line value</th>
+        <th>Reason</th>
+      </tr>
+    </thead>
+    <tbody>{{lineRows}}</tbody>
+  </table>
+</body>
+</html>
